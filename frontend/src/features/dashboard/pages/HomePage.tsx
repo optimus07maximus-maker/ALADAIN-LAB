@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, Database, Server } from "lucide-react";
 import { getHealth } from "../../../services/api/endpoints";
+import { useAuth } from "../../../app/providers/AuthProvider";
 
 export function HomePage() {
+  const { user, signOut } = useAuth();
   const health = useQuery({
     queryKey: ["health"],
     queryFn: getHealth,
@@ -11,6 +13,12 @@ export function HomePage() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
       <p className="text-sm font-medium uppercase tracking-wide text-brand-600">Phase 1</p>
+      <div className="mt-3 flex items-center justify-between">
+        <p className="text-sm text-slate-600">{user?.email}</p>
+        <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium" onClick={() => void signOut()}>
+          Se déconnecter
+        </button>
+      </div>
       <h1 className="mt-2 text-3xl font-bold text-slate-900">Fondations opérationnelles</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
         Vérifiez que le frontend React communique correctement avec l'API Express.

@@ -14,6 +14,15 @@ cp frontend/.env.example frontend/.env
 cp backend/.env.example backend/.env
 ```
 
+Dans le projet Supabase, récupérer :
+
+- **Frontend** : URL du projet et clé publishable/anon.
+- **Backend** : URL du projet et clé `service_role`.
+
+Renseigner les valeurs correspondantes dans les deux fichiers `.env`. La clé
+`service_role` ne doit jamais être placée dans `frontend/.env` ou dans une
+variable commençant par `VITE_`.
+
 ## Développement
 
 ```bash

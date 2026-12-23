@@ -5,6 +5,7 @@ import { pinoHttp } from "pino-http";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { AppError } from "./shared/errors/AppError.js";
+import { authenticate } from "./middleware/authenticate.js";
 
 export function createApp() {
   const app = express();
@@ -25,6 +26,15 @@ export function createApp() {
       status: "ok",
       service: "aladain-lab-api",
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.get("/api/v1/auth/me", authenticate, (_request, response) => {
+    response.status(200).json({
+      success: true,
+      data: {
+        user: response.locals.user,
+      },
     });
   });
 

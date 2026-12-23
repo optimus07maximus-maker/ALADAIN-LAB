@@ -14,3 +14,18 @@ describe("GET /api/v1/health", () => {
     expect(response.body.timestamp).toBeTypeOf("string");
   });
 });
+
+describe("GET /api/v1/auth/me", () => {
+  it("rejects a request without a bearer token", async () => {
+    const response = await request(createApp()).get("/api/v1/auth/me");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Authentication required",
+      },
+    });
+  });
+});

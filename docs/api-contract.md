@@ -11,3 +11,26 @@ Réponse réussie :
   "timestamp": "2026-12-23T16:00:00.000Z"
 }
 ```
+
+## GET /api/v1/auth/me
+
+Endpoint protégé. Le client transmet le JWT Supabase dans l'en-tête :
+
+```text
+Authorization: Bearer <access_token>
+```
+
+Réponse réussie :
+
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "uuid",
+      "email": "user@example.com",
+      "role": "authenticated"
+    }
+  }
+}
+```
