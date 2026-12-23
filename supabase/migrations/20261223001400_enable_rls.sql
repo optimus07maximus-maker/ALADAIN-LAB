@@ -1,0 +1,12 @@
+alter table public.profiles enable row level security;
+alter table public.user_roles enable row level security;
+alter table public.collections enable row level security;
+alter table public.notes enable row level security;
+alter table public.tags enable row level security;
+alter table public.note_tags enable row level security;
+alter table public.comments enable row level security;
+alter table public.attachments enable row level security;
+alter table public.categories enable row level security;
+alter table public.products enable row level security;
+alter table public.product_images enable row level security;
+alter table public.activity_logs enable row level security;
