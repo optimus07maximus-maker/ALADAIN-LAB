@@ -13,7 +13,10 @@ major_version = 15
 [auth]
 enabled = true
 site_url = "http://localhost:5173"
-additional_redirect_urls = ["http://localhost:5173/reset-password"]
+additional_redirect_urls = [
+  "http://localhost:5173/",
+  "http://localhost:5173/reset-password"
+]
 
 [storage]
 enabled = true

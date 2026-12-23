@@ -39,7 +39,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     user: session?.user ?? null,
     isLoading,
     signUp: async (email, password) => {
-      const { error } = await supabase.auth.signUp({ email, password });
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+        },
+      });
       if (error) throw error;
     },
     signIn: async (email, password) => {
