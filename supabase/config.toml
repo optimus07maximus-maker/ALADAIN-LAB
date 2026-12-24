@@ -18,6 +18,9 @@ additional_redirect_urls = [
   "http://localhost:5173/reset-password"
 ]
 
+[auth.email]
+enable_confirmations = false
+
 [storage]
 enabled = true
 file_size_limit = "50MiB"
