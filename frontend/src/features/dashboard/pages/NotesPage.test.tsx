@@ -121,6 +121,43 @@ describe("NotesPage", () => {
     });
   });
 
+  it("publishes a note and announces that it is available in the overview", async () => {
+    const note = {
+      id: "22222222-2222-4222-8222-222222222222",
+      title: "Note à publier",
+      content: "Contenu",
+      status: "draft" as const,
+      user_id: "11111111-1111-4111-8111-111111111111",
+      collection_id: null,
+      created_at: "2026-12-24T00:00:00.000Z",
+      updated_at: "2026-12-24T00:00:00.000Z",
+    };
+    getNotesMock.mockResolvedValue({
+      items: [note],
+      pagination: { page: 1, pageSize: 10, total: 1 },
+    });
+    updateNoteMock.mockResolvedValue({ ...note, status: "published" });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/dashboard/notes"]}>
+        <QueryClientProvider client={queryClient}>
+          <NotesPage />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Publier Note à publier" }));
+
+    await waitFor(() => {
+      expect(updateNoteMock).toHaveBeenCalledWith(note.id, { status: "published" });
+    });
+    expect(await screen.findByText("Note publiée dans la vue d’ensemble.")).toBeInTheDocument();
+  });
+
   it("shows collection and tag API errors with working retry actions", async () => {
     getAllCollectionsMock.mockRejectedValueOnce(new Error("Collections API unavailable"));
     getAllTagsMock.mockRejectedValueOnce(new Error("Tags API unavailable"));

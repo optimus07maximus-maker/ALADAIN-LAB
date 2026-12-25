@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, FilePlus2, Pencil, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Archive, FilePlus2, Pencil, RotateCcw, Search, Send, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useSearchParams } from "react-router-dom";
@@ -143,7 +143,12 @@ export function NotesPage() {
       updateNote(noteId, { status: nextStatus }),
     onSuccess: async (_note, variables) => {
       await queryClient.invalidateQueries({ queryKey: ["notes"] });
-      setFeedback(variables.nextStatus === "archived" ? "Note archivée." : "Note restaurée.");
+      const messages: Record<NoteStatus, string> = {
+        draft: "Note remise en brouillon.",
+        published: "Note publiée dans la vue d’ensemble.",
+        archived: "Note archivée.",
+      };
+      setFeedback(messages[variables.nextStatus]);
     },
   });
 
@@ -345,6 +350,24 @@ export function NotesPage() {
                     <Pencil aria-hidden="true" size={15} />
                     Modifier
                   </button>
+                  {note.status !== "archived" && (
+                    <button
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 px-3 py-2 text-sm text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                      type="button"
+                      disabled={statusMutation.isPending}
+                      aria-label={`${note.status === "published" ? "Dépublier" : "Publier"} ${note.title}`}
+                      onClick={() => {
+                        setFeedback(null);
+                        statusMutation.mutate({
+                          noteId: note.id,
+                          nextStatus: note.status === "published" ? "draft" : "published",
+                        });
+                      }}
+                    >
+                      <Send aria-hidden="true" size={15} />
+                      {note.status === "published" ? "Dépublier" : "Publier"}
+                    </button>
+                  )}
                   <button
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                     type="button"

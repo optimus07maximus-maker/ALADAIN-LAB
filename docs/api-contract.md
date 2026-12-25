@@ -78,6 +78,11 @@ répond `404`.
 Modifie `title`, `content` et/ou `status`. Les payloads vides et les champs
 inconnus, notamment `user_id`, sont rejetés.
 
+Le statut peut être `draft`, `published` ou `archived`. La Vue d’ensemble
+affiche les notes `published` du propriétaire connecté; si une image est jointe,
+la première image est utilisée comme couverture via une URL signée temporaire.
+La publication ne rend pas les notes publiques aux autres comptes.
+
 ### DELETE /api/v1/notes/:id
 
 Supprime la note de l'utilisateur courant et répond `204`. Une note absente ou
