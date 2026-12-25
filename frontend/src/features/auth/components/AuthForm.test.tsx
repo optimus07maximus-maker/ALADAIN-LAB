@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthForm } from "./AuthForm";
 
@@ -14,6 +14,7 @@ vi.mock("../../../app/providers/AuthProvider", () => ({
 describe("AuthForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    cleanup();
   });
 
   it("toggles password visibility without submitting the form", () => {
@@ -28,5 +29,22 @@ describe("AuthForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Masquer le mot de passe" }));
     expect(password).toHaveAttribute("type", "password");
     expect(signIn).not.toHaveBeenCalled();
+  });
+
+  it("explains how to resolve an unconfirmed existing Supabase account", async () => {
+    signIn.mockRejectedValueOnce(new Error("Email not confirmed"));
+    render(<AuthForm mode="login" />);
+
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "user@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Mot de passe"), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Désactiver la confirmation ne valide pas les comptes créés auparavant/)).toBeInTheDocument();
+    });
   });
 });

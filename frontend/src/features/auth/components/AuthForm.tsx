@@ -25,7 +25,12 @@ export function AuthForm({ mode }: AuthFormProps) {
         setSuccess("Compte créé. Vérifiez votre email si la confirmation est activée.");
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Échec de l'authentification");
+      const message = caught instanceof Error ? caught.message : "Échec de l'authentification";
+      setError(
+        message.toLowerCase() === "email not confirmed"
+          ? "Cette adresse n’est pas confirmée dans Supabase. Désactiver la confirmation ne valide pas les comptes créés auparavant : confirmez ce compte dans Authentication > Users, ou créez un nouveau compte."
+          : message,
+      );
     }
   }
 
