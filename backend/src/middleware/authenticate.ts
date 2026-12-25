@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { getSupabaseAdmin } from "../config/supabase.js";
+import { getSupabaseForUser } from "../config/supabase.js";
 import { AppError } from "../shared/errors/AppError.js";
 
 export async function authenticate(
@@ -17,8 +17,9 @@ export async function authenticate(
     return next(new AppError(401, "UNAUTHENTICATED", "Authentication required"));
   }
 
+  const supabase = getSupabaseForUser(token);
   try {
-    const { data, error } = await getSupabaseAdmin().auth.getUser(token);
+    const { data, error } = await supabase.auth.getUser(token);
     if (error || !data.user) {
       return next(new AppError(401, "INVALID_SESSION", "Session is invalid or expired"));
     }
@@ -26,8 +27,9 @@ export async function authenticate(
     response.locals.user = {
       id: data.user.id,
       email: data.user.email ?? null,
-      role: data.user.role ?? "authenticated",
+      authRole: data.user.role ?? "authenticated",
     };
+    response.locals.accessToken = token;
     next();
   } catch {
     next(new AppError(503, "AUTH_SERVICE_UNAVAILABLE", "Authentication service unavailable"));

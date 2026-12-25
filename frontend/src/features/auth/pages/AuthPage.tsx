@@ -4,10 +4,22 @@ import { useAuth } from "../../../app/providers/AuthProvider";
 
 export function AuthPage() {
   const location = useLocation();
-  const { session } = useAuth();
+  const { isLoading, session, sessionError } = useAuth();
   const isRegister = location.pathname === "/register";
 
-  if (session) return <Navigate to="/" replace />;
+  if (isLoading) {
+    return <div className="p-6 text-slate-600">Vérification de la session...</div>;
+  }
+  if (sessionError) {
+    return (
+      <div className="mx-auto max-w-md px-6 py-16" role="alert">
+        <p className="font-medium text-red-800">La session n’a pas pu être vérifiée.</p>
+        <p className="mt-1 text-sm text-red-700">{sessionError}</p>
+        <p className="mt-2 text-sm text-slate-600">Rechargez la page pour réessayer.</p>
+      </div>
+    );
+  }
+  if (session) return <Navigate to="/dashboard" replace />;
 
   return (
     <main className="mx-auto max-w-md px-6 py-16">

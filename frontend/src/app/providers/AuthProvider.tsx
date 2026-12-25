@@ -6,6 +6,7 @@ type AuthContextValue = {
   session: Session | null;
   user: User | null;
   isLoading: boolean;
+  sessionError: string | null;
   signUp: (email: string, password: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -19,31 +20,58 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const supabase = getSupabaseClient();
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
 
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setIsLoading(false);
-    });
+    let active = true;
+    let receivedAuthEvent = false;
 
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      receivedAuthEvent = true;
+      if (!active) return;
       setSession(nextSession);
+      setSessionError(null);
       setIsLoading(false);
     });
 
-    return () => data.subscription.unsubscribe();
+    void supabase.auth.getSession()
+      .then(({ data: sessionData, error }) => {
+        if (!active || receivedAuthEvent) return;
+        if (error) {
+          setSession(null);
+          setSessionError(error.message);
+        } else {
+          setSession(sessionData.session);
+          setSessionError(null);
+        }
+        setIsLoading(false);
+      })
+      .catch((error: unknown) => {
+        if (!active || receivedAuthEvent) return;
+        setSession(null);
+        setSessionError(
+          error instanceof Error ? error.message : "La session n’a pas pu être vérifiée.",
+        );
+        setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, [supabase]);
 
   const value = useMemo<AuthContextValue>(() => ({
     session,
     user: session?.user ?? null,
     isLoading,
+    sessionError,
     signUp: async (email, password) => {
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/`,
+          emailRedirectTo: `${window.location.origin}/dashboard`,
         },
       });
       if (error) throw error;
@@ -66,7 +94,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
     },
-  }), [isLoading, session, supabase]);
+  }), [isLoading, session, sessionError, supabase]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

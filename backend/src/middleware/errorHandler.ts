@@ -8,6 +8,21 @@ export function errorHandler(
   response: Response,
   _next: NextFunction,
 ) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    error.status === 413
+  ) {
+    return response.status(413).json({
+      success: false,
+      error: {
+        code: "REQUEST_TOO_LARGE",
+        message: "The uploaded file exceeds the 10 MiB limit",
+      },
+    });
+  }
+
   if (error instanceof ZodError) {
     return response.status(400).json({
       success: false,

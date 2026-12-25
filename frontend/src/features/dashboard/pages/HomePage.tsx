@@ -1,52 +1,71 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, CircleAlert, Database, Server } from "lucide-react";
+import { Activity, CircleAlert, Database, Server } from "lucide-react";
 import { getHealth } from "../../../services/api/endpoints";
-import { useAuth } from "../../../app/providers/AuthProvider";
 
 export function HomePage() {
-  const { user, signOut } = useAuth();
   const health = useQuery({
     queryKey: ["health"],
     queryFn: getHealth,
   });
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <p className="text-sm font-medium uppercase tracking-wide text-brand-600">Phase 1</p>
-      <div className="mt-3 flex items-center justify-between">
-        <p className="text-sm text-slate-600">{user?.email}</p>
-        <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium" onClick={() => void signOut()}>
-          Se déconnecter
-        </button>
-      </div>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Fondations opérationnelles</h1>
-      <p className="mt-3 max-w-2xl text-slate-600">
-        Vérifiez que le frontend React communique correctement avec l'API Express.
-      </p>
+    <div className="space-y-8">
+      <section>
+        <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Espace de travail</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Vue d’ensemble</h1>
+        <p className="mt-2 max-w-2xl text-slate-600">
+          Retrouvez ici vos contenus et l’état des services ALADAIN LAB.
+        </p>
+      </section>
 
-      <section className="mt-8 grid gap-4 md:grid-cols-3">
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
-          <Server className="h-5 w-5 text-brand-600" />
-          <h2 className="mt-3 font-semibold">Frontend</h2>
-          <p className="mt-1 text-sm text-slate-600">React + Vite + TypeScript</p>
+      <section className="grid gap-4 lg:grid-cols-3">
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+          <div className="flex items-center gap-3">
+            <span className="rounded-xl bg-brand-50 p-2 text-brand-700">
+              <Activity aria-hidden="true" size={20} />
+            </span>
+            <h2 className="text-lg font-semibold text-slate-900">Vos activités récentes</h2>
+          </div>
+          <p className="mt-4 text-sm leading-6 text-slate-600">
+            Les notes, documents et produits apparaîtront ici lorsque leurs modules seront reliés à l’API.
+          </p>
         </article>
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
-          <Database className="h-5 w-5 text-brand-600" />
-          <h2 className="mt-3 font-semibold">Backend</h2>
-          <p className="mt-1 text-sm text-slate-600">Express + TypeScript</p>
-        </article>
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
-          {health.isPending ? (
-            <CircleAlert className="h-5 w-5 text-orange-500" />
-          ) : (
-            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-          )}
-          <h2 className="mt-3 font-semibold">API</h2>
-          {health.isPending && <p className="mt-1 text-sm text-slate-600">Connexion en cours...</p>}
-          {health.isError && <p className="mt-1 text-sm text-red-600">API inaccessible</p>}
-          {health.isSuccess && <p className="mt-1 text-sm text-emerald-700">API opérationnelle</p>}
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="rounded-xl bg-slate-100 p-2 text-slate-700">
+              <Database aria-hidden="true" size={20} />
+            </span>
+            <h2 className="text-lg font-semibold text-slate-900">État de l’API</h2>
+          </div>
+          <div className="mt-4" aria-live="polite">
+            {health.isPending && (
+              <p className="flex items-center gap-2 text-sm text-slate-600">
+                <CircleAlert aria-hidden="true" className="text-amber-500" size={18} />
+                Vérification en cours…
+              </p>
+            )}
+            {health.isError && (
+              <p className="flex items-center gap-2 text-sm text-red-700">
+                <CircleAlert aria-hidden="true" size={18} />
+                API inaccessible
+              </p>
+            )}
+            {health.isSuccess && (
+              <p className="flex items-center gap-2 text-sm font-medium text-emerald-700">
+                <Server aria-hidden="true" size={18} />
+                API opérationnelle
+              </p>
+            )}
+          </div>
         </article>
       </section>
-    </main>
+
+      <section className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+        <h2 className="text-lg font-semibold text-slate-900">Les données du tableau de bord arrivent ensuite</h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600">
+          Les indicateurs et listes seront affichés à partir de vos données réelles dès que les endpoints métier seront disponibles.
+        </p>
+      </section>
+    </div>
   );
 }

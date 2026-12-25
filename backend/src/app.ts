@@ -6,15 +6,31 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { AppError } from "./shared/errors/AppError.js";
 import { authenticate } from "./middleware/authenticate.js";
+import { createNotesRouter } from "./modules/notes/notes.routes.js";
+import { createCollectionsRouter } from "./modules/collections/collections.routes.js";
+import { createUsersRouter } from "./modules/users/users.routes.js";
+import { createTagsRouter } from "./modules/tags/tags.routes.js";
+import { createCategoriesRouter } from "./modules/categories/categories.routes.js";
 
 export function createApp() {
   const app = express();
 
   app.disable("x-powered-by");
   app.use(helmet());
+  const allowedOrigins = env.CORS_ORIGIN
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(new AppError(403, "CORS_ORIGIN_DENIED", "Origin is not allowed"));
+      },
       credentials: true,
     }),
   );
@@ -37,6 +53,12 @@ export function createApp() {
       },
     });
   });
+
+  app.use("/api/v1/users", createUsersRouter());
+  app.use("/api/v1/tags", createTagsRouter());
+  app.use("/api/v1/categories", createCategoriesRouter());
+  app.use("/api/v1/notes", createNotesRouter());
+  app.use("/api/v1/collections", createCollectionsRouter());
 
   app.use((_request, _response, next) => {
     next(new AppError(404, "ROUTE_NOT_FOUND", "Route not found"));

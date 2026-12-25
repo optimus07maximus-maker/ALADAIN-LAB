@@ -24,7 +24,7 @@ Extension publique du compte Supabase Auth. `id` est une clé primaire qui réf�
 ### `user_roles`
 
 Associe les rôles au profil. L'unicité `(user_id, role)` empêche les doublons.
-Les valeurs sont limitées à `user` et `admin`. Cette table est indépendante de
+Les valeurs sont limitées à `user`, `moderator` et `admin`. Cette table est indépendante de
 `auth.users` : elle fournit l'autorisation applicative, tandis que Supabase Auth
 fournit l'identité.
 
@@ -48,13 +48,17 @@ publication commerciale serait globale dans une prochaine phase.
 `tags` appartient à un utilisateur. `note_tags` est la relation N-N entre notes
 et tags. Sa clé primaire composite empêche le même tag d'être attribué deux fois
 à une même note. Les politiques exigent que la note et le tag appartiennent à
-l'utilisateur courant.
+l'utilisateur courant. Le remplacement d'une liste de tags s'effectue par la
+fonction `replace_note_tags` sous le JWT utilisateur; PostgreSQL applique les
+politiques RLS aux suppressions et insertions dans la même transaction.
 
 ### `comments`
 
 Un commentaire appartient à un utilisateur et référence une note. Une règle
-actuelle restreint les nouveaux commentaires aux notes possédées par
-l'utilisateur. Une évolution future pourra distinguer les notes collaboratives.
+restreint les nouveaux commentaires aux notes possédées par l'utilisateur. Les
+nouveaux commentaires entrent dans la file de modération; les commentaires
+existants sont considérés comme approuvés. Un changement de contenu les renvoie
+en modération.
 
 ## Fichiers
 
@@ -63,7 +67,17 @@ l'utilisateur. Une évolution future pourra distinguer les notes collaboratives.
 Stocke les métadonnées des fichiers, pas leur octet. `file_path` pointe vers
 Supabase Storage. `file_size` utilise un entier 64 bits et une contrainte empêche
 les tailles négatives. Les associations doivent appartenir à une note possédée
-par l'utilisateur.
+par l'utilisateur. Les clients ne peuvent pas écrire directement les métadonnées;
+le backend les crée et vérifie l'objet Storage correspondant.
+
+Les buckets `user-documents`, `note-attachments`, `product-images` et `avatars`
+sont privés et limitent les types MIME et tailles selon leur usage. Le premier
+segment du chemin Storage est l'UUID du propriétaire. La politique de lecture
+autorise uniquement un utilisateur authentifié à lire ses objets sous ce
+préfixe. Les écritures restent backend-only : Express valide le JWT, le
+propriétaire, les limites métier et les métadonnées avant d'utiliser Storage.
+Les prévisualisations et téléchargements passent par des URL signées créées par
+le backend.
 
 ## Catalogue
 
@@ -79,13 +93,16 @@ et modifiables par les administrateurs.
 phase de migration ou une création sans catégorie. Le prix est `NUMERIC(12,2)`,
 jamais un `FLOAT`. Les contraintes vérifient le prix, le stock et le statut.
 La suppression d'un vendeur est actuellement interdite par `ON DELETE RESTRICT`
-tant que des produits existent.
+tant que des produits existent. Les produits suivent `draft`, `pending_review`,
+`published`, `rejected` et `archived`. La soumission et la décision de publication
+sont des fonctions réservées au backend; l'approbation exige une catégorie et
+une image principale avec chemin Storage.
 
 ### `product_images`
 
 Une image référence un produit. `storage_path` conserve le chemin de l'objet
-Storage. L'index unique partiel garantit qu'un seul objet peut être primaire par
-produit.
+Storage. Seul le backend écrit ces métadonnées après validation du fichier.
+L'index unique partiel garantit qu'un seul objet peut être primaire par produit.
 
 ## Journalisation
 
@@ -156,9 +173,11 @@ Les compromis actuels sont :
 - les notes restent privées même avec un statut `published` ;
 - les commentaires sont limités aux notes possédées ;
 - les produits publiés sont lisibles mais leur gestion reste réservée au vendeur ;
+- les modérateurs voient seulement les produits en attente et les commentaires
+  en attente; ils ne reçoivent pas l'accès aux notes privées ;
 - les catégories sont lisibles aux utilisateurs authentifiés ;
-- les journaux peuvent être insérés avec l'identité courante mais ne sont pas
-  modifiables directement ;
+- les journaux sont en lecture selon leur propriétaire et ne sont pas insérables
+  directement par les utilisateurs authentifiés; le backend les écrit côté serveur ;
 - les administrateurs peuvent gérer les rôles via des politiques RLS, avec une
   validation backend ou SQL recommandée avant toute promotion.
 

@@ -7,3 +7,7 @@ dist/
 coverage/
 frontend/.env
 backend/.env
+.vercel/
+.render/
+/supabase/.temp/
+/supabase/.branches/
