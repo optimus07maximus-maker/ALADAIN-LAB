@@ -26,11 +26,19 @@ export function AuthForm({ mode }: AuthFormProps) {
       }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Échec de l'authentification";
-      setError(
-        message.toLowerCase() === "email not confirmed"
-          ? "Cette adresse n’est pas confirmée dans Supabase. Désactiver la confirmation ne valide pas les comptes créés auparavant : confirmez ce compte dans Authentication > Users, ou créez un nouveau compte."
-          : message,
-      );
+      const normalizedMessage = message.toLowerCase();
+      if (normalizedMessage === "email not confirmed") {
+        setError(
+          "Cette adresse n’est pas confirmée dans Supabase. Désactiver la confirmation ne valide pas les comptes créés auparavant : confirmez ce compte dans Authentication > Users, ou créez un nouveau compte.",
+        );
+      } else if (
+        normalizedMessage === "invalid login credentials"
+        || normalizedMessage === "invalid credentials"
+      ) {
+        setError("Adresse e-mail ou mot de passe incorrect.");
+      } else {
+        setError(message);
+      }
     }
   }
 

@@ -26,7 +26,8 @@ l’API backend.
 
 Dans Render, créez les deux services depuis ce blueprint, puis renseignez :
 
-- API : `CORS_ORIGIN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+- API : `CORS_ORIGIN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
+  `RESEND_API_KEY`
 - Frontend : `VITE_API_URL`, `VITE_SUPABASE_URL`,
   `VITE_SUPABASE_PUBLISHABLE_KEY`
 
